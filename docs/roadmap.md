@@ -9,7 +9,7 @@
   relève toutes les 30 s quand l'app est ouverte. Voir `docs/realtime.md`.
 
 ## En cours
-- **IMAP / SMTP** via le module natif `modules/mailyo-imap` (Android) :
+- **IMAP / SMTP** via le module natif `apps/mail/modules/mailyo-imap` (Android) :
   Yahoo, iCloud, Orange, Free, SFR, La Poste, OVH, GMX, Zoho, Fastmail, et tout
   serveur IMAP (réglages manuels).
 

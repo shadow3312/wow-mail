@@ -25,7 +25,7 @@ La liste doit être **exactement** celle-ci, rien de plus, rien de moins :
 
 - Si `https://mail.google.com/` est encore là : **supprime-la**.
 - Aucune autre autorisation (en particulier pas `contacts.other.readonly`, que l'app ne demande plus).
-- C'est exactement ce que l'application demande (fichier `src/app/login.tsx`). Google l'appelle « Scope Matching ».
+- C'est exactement ce que l'application demande (fichier `apps/mail/src/app/login.tsx`). Google l'appelle « Scope Matching ».
 
 ### 1.2 Branding (Image de marque)
 

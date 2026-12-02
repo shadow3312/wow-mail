@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="site/assets/icon-512.png" alt="Icône de Wouah Mail" width="96" height="96" />
+  <img src="apps/landing/assets/icon-512.png" alt="Icône de Wouah Mail" width="96" height="96" />
 </p>
 
 <h1 align="center">Wouah Mail</h1>
@@ -75,7 +75,7 @@ Détails : [politique de confidentialité](https://wouah-mail.flamme.work/confid
 | Application    | Expo SDK 57, React Native, React 19, Expo Router, TypeScript                 |
 | Stockage local | expo-sqlite (recherche FTS5), expo-secure-store                              |
 | Gmail          | OAuth2 (expo-auth-session), API REST Gmail, API People pour les contacts     |
-| IMAP / SMTP    | Module natif Kotlin (`modules/mailyo-imap`) basé sur JavaMail                |
+| IMAP / SMTP    | Module natif Kotlin (`apps/mail/modules/mailyo-imap`) basé sur JavaMail                |
 | Temps réel     | Service Android au premier plan avec IMAP IDLE, relève périodique en secours |
 | Notifications  | expo-notifications, sons embarqués, canal par sonnerie                       |
 | Animations     | Reanimated, Gesture Handler                                                  |
@@ -84,10 +84,12 @@ Détails : [politique de confidentialité](https://wouah-mail.flamme.work/confid
 ## Démarrer
 
 L'application dépend de modules natifs : elle ne tourne **pas** dans Expo Go. Il faut un
-development build.
+development build. Le repo est un monorepo npm (workspaces) : on installe à la racine,
+puis les commandes de l'application se lancent depuis `apps/mail/`.
 
 ```bash
-npm install
+npm install                   # à la racine
+cd apps/mail
 npx expo run:android          # compile et installe le development build
 ```
 
@@ -104,11 +106,13 @@ des données fictives, pratique pour tout tester sans identifiants.
 ### Construire un APK dans un conteneur cloud
 
 Voir [docs/build-android-cloud.md](docs/build-android-cloud.md) et
-`scripts/build-android-cloud.sh`.
+`apps/mail/scripts/build-android-cloud.sh`.
 
 ## Commandes utiles
 
 ```bash
+npm run verify       # à la racine : vérifie tous les workspaces
+cd apps/mail
 npm run verify       # typecheck + lint + tests
 npx tsc --noEmit     # typecheck
 npx expo lint        # lint
@@ -118,38 +122,57 @@ npm test             # tests Jest
 ## Structure
 
 ```
-src/
+apps/
+  mail/           application Expo : Android et version web de test (même code)
+    src/          code de l'application (détail ci-dessous)
+    modules/mailyo-imap/   module natif Kotlin (IMAP, SMTP, service temps réel)
+    assets/       icônes, splash, sons
+    deploy/web/   déploiement de la version web (Dockerfile, nginx, Compose)
+    scripts/      build APK cloud, génération des sons
+  landing/        site vitrine et documents légaux (HTML/CSS, Dockerfile)
+  relay/          relais de notifications Gmail → FCM (Node, Dockerfile)
+packages/
+  core/           @wouah/core : logique métier pure (fils, noms, citations, règles…), sans React ni Expo,
+                  partagée par l'app mobile et la future app web
+patches/          correctifs patch-package appliqués aux dépendances
+docs/             documentation technique, décisions, captures
+```
+
+Détail de `apps/mail/src/` :
+
+```
+
   app/            routes Expo Router (écrans)
   screens/        écrans partagés (liste des conversations, tiroir, autorisations)
   ui/             design system (thème, bottom sheets, bulles, lignes, avatars)
   state/          contexte applicatif, requêtes, autorisations
   services/       MailService, point d'entrée de la logique applicative
-  domain/         logique métier pure et testée (fils, noms, citations, doublons)
   data/           SQLite, migrations, repositories
   providers/      Gmail, IMAP, compte de démonstration
   sync/           moteur de synchronisation et relève en arrière-plan
   realtime/       notifications instantanées (IMAP IDLE, emplacement relais)
   notifications/  règles de sonnerie et publication système
-modules/mailyo-imap/   module natif Kotlin (IMAP, SMTP, service temps réel)
-site/                  site vitrine et documents légaux (HTML/CSS, Dockerfile)
-docs/                  documentation technique et captures
 ```
 
 Les dossiers `android/` et `ios/` sont générés (Continuous Native Generation) et ne
-sont pas versionnés : la configuration native vit dans `app.json`.
+sont pas versionnés : la configuration native vit dans `apps/mail/app.json`.
 
 ## Site web
 
-Le dossier [`site/`](site/) contient la page d'accueil, les politiques de
+Le dossier [`apps/landing/`](apps/landing/) contient la page d'accueil, les politiques de
 confidentialité et les conditions d'utilisation, en français et en anglais. Il se
-déploie avec le `Dockerfile` fourni (voir [site/README.md](site/README.md)).
+déploie avec le `Dockerfile` fourni (voir [apps/landing/README.md](apps/landing/README.md)).
+
+La version web de test de l'application se déploie depuis
+[`apps/mail/deploy/web/`](apps/mail/deploy/web/README.md), le relais de notifications
+depuis [`apps/relay/`](apps/relay/README.md).
 
 ## Contribuer
 
 Les contributions sont les bienvenues :
 
 1. Ouvrez une issue pour décrire le bug ou l'idée.
-2. Créez une branche, puis lancez `npm run verify` avant de proposer une pull request.
+2. Créez une branche, puis lancez `npm run verify` (à la racine) avant de proposer une pull request.
 3. Décrivez ce qui change et comment le vérifier.
 
 En participant, vous acceptez de respecter le [code de conduite](CODE_OF_CONDUCT.md).

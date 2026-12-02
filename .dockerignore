@@ -1,11 +1,12 @@
-node_modules
-android
-ios
-dist
-.expo
-.git
-preview
-site
+# Build context of apps/mail/deploy/web/Dockerfile (repository root).
+**/node_modules
+**/.expo
+**/dist
+apps/mail/android
+apps/mail/ios
+apps/landing
+apps/relay
 docs
+.git
 *.apk
 *.log

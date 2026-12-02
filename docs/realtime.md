@@ -2,7 +2,7 @@
 
 ## Deux transports, un contrat
 
-`src/realtime/transport.ts` définit `RealtimeTransport`. Le réglage
+`apps/mail/src/realtime/transport.ts` définit `RealtimeTransport`. Le réglage
 `notification.realtimeMode` choisit : `off` | `idle` | `relay`.
 
 | Mode    | État                     | Principe                                                             |
@@ -12,7 +12,7 @@
 | `relay` | **réservé**              | Push des fournisseurs via un serveur relais Wouah Mail, puis FCM.        |
 
 Dans tous les modes, quand l'app est ouverte : synchro au retour au premier plan,
-puis toutes les 30 s (`src/realtime/use-realtime.ts`).
+puis toutes les 30 s (`apps/mail/src/realtime/use-realtime.ts`).
 
 ## `idle`: connexion permanente (fait)
 
@@ -24,7 +24,7 @@ puis toutes les 30 s (`src/realtime/use-realtime.ts`).
 - Comptes : IMAP (mot de passe) et Gmail via IMAP + XOAUTH2 (portée
   `https://mail.google.com/`), jeton rafraîchi en natif avec le refresh token.
 - Config chiffrée (`EncryptedSharedPreferences`), construite par
-  `src/realtime/push-config.ts`.
+  `apps/mail/src/realtime/push-config.ts`.
 - **Pas de double notification** : en arrière-plan, le service notifie et l'app se
   tait pour les comptes surveillés ; à l'écran, l'app notifie ce que ses synchros
   apportent, sauf les mails arrivés avant son ouverture (déjà notifiés).
@@ -33,7 +33,7 @@ puis toutes les 30 s (`src/realtime/use-realtime.ts`).
 
 ## `relay`: serveur relais (à faire)
 
-Emplacement : `src/realtime/relay-transport.ts` (`isAvailable() === false`), ligne
+Emplacement : `apps/mail/src/realtime/relay-transport.ts` (`isAvailable() === false`), ligne
 « Serveur relais, Bientôt disponible » dans les réglages.
 
 Plan :

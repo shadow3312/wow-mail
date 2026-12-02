@@ -3,10 +3,10 @@
 Used when asked to "build the app" and no `EXPO_TOKEN` is available. Run:
 
 ```bash
-nohup scripts/build-android-cloud.sh > /tmp/build.log 2>&1 &   # run in background, then watch the log
+nohup apps/mail/scripts/build-android-cloud.sh > /tmp/build.log 2>&1 &   # run in background, then watch the log
 ```
 
-Result: `android/app/build/outputs/apk/release/app-release.apk` (arm64 only,
+Result: `apps/mail/android/app/build/outputs/apk/release/app-release.apk` (arm64 only,
 signed with the default debug key, fine for testing, not for the Play Store).
 Send it to the user with `SendUserFile` from the scratchpad directory.
 
@@ -32,4 +32,4 @@ Send it to the user with `SendUserFile` from the scratchpad directory.
 - The container is ephemeral: SDK, Gradle caches and the init script vanish
   with it, so the script recreates them.
 - Jest cannot load native-only modules (`expo-video` crashes at import): keep
-  such components out of `src/ui/index.ts` (see `AttachmentViewer`).
+  such components out of `apps/mail/src/ui/index.ts` (see `AttachmentViewer`).

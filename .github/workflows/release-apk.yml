@@ -56,15 +56,17 @@ jobs:
         run: npm ci
 
       - name: Générer le projet Android
+        working-directory: apps/mail
         run: CI=1 npx expo prebuild --platform android --no-install
 
       - name: Compiler l'APK
-        working-directory: android
+        working-directory: apps/mail/android
         run: |
           sed -i 's/-Xmx2048m/-Xmx6g/' gradle.properties
           ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
 
       - name: Nommer l'APK
+        working-directory: apps/mail
         run: |
           mkdir -p dist
           cp android/app/build/outputs/apk/release/app-release.apk \
@@ -76,7 +78,7 @@ jobs:
           tag_name: ${{ steps.version.outputs.tag }}
           target_commitish: ${{ github.sha }}
           name: Wouah Mail ${{ steps.version.outputs.version }}
-          files: dist/wouah-mail-${{ steps.version.outputs.version }}.apk
+          files: apps/mail/dist/wouah-mail-${{ steps.version.outputs.version }}.apk
           generate_release_notes: true
           body: |
             APK Android de Wouah Mail (arm64, téléphones récents).
