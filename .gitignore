@@ -2,3 +2,9 @@
 node_modules/
 .DS_Store
 .env*.local
+
+# Leftovers of builds made before the monorepo layout (generated, never committed).
+/android/
+/modules/
+/.expo/
+/expo-env.d.ts

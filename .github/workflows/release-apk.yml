@@ -1,18 +1,19 @@
-# Construit l'APK Android et le publie dans une release GitHub.
-# Lancement : onglet Actions > « Release APK » > Run workflow (avec un numéro de version),
-# ou en poussant un tag v* (ex. v1.0.1).
+# Construit l'APK de l'app Kotlin (apps/android) et le publie dans une release GitHub.
+# Lancement manuel uniquement : onglet Actions > « Release APK » > Run workflow.
+#
+# Pas de déclenchement sur tag : l'APK construit ici est signé avec la clé de débogage
+# de la machine GitHub, différente de celle des APK de test déjà installés. Android
+# refuserait alors la mise à jour (« Application non installée »). Les releases sont
+# donc publiées avec l'APK construit localement, tant qu'il n'y a pas de vraie clé de
+# signature (à ajouter plus tard dans les secrets du dépôt).
 name: Release APK
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version (ex. 1.0.1), utilisée pour le tag v<version>"
+        description: "Version (ex. 2.0.10), utilisée pour le tag v<version>"
         required: true
-        default: "1.0.0"
-  push:
-    tags:
-      - "v*"
 
 permissions:
   contents: write
@@ -24,27 +25,10 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v4
-
-      - name: Version
-        id: version
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            VERSION="${{ inputs.version }}"
-          else
-            VERSION="${GITHUB_REF_NAME#v}"
-          fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
 
       - name: Java
         uses: actions/setup-java@v4
@@ -52,38 +36,34 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Dépendances
-        run: npm ci
+      - name: SDK Android
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-36 build-tools;36.0.0"
 
-      - name: Générer le projet Android
-        working-directory: apps/mail
-        run: CI=1 npx expo prebuild --platform android --no-install
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
 
-      - name: Compiler l'APK
-        working-directory: apps/mail/android
-        run: |
-          sed -i 's/-Xmx2048m/-Xmx6g/' gradle.properties
-          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
+      - name: Tests et APK
+        working-directory: apps/android
+        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleRelease
 
       - name: Nommer l'APK
-        working-directory: apps/mail
+        working-directory: apps/android
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/release/app-release.apk \
-            "dist/wouah-mail-${{ steps.version.outputs.version }}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/wouah-mail-${{ inputs.version }}.apk"
 
       - name: Publier la release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.version.outputs.tag }}
+          tag_name: v${{ inputs.version }}
           target_commitish: ${{ github.sha }}
-          name: Wouah Mail ${{ steps.version.outputs.version }}
-          files: apps/mail/dist/wouah-mail-${{ steps.version.outputs.version }}.apk
-          generate_release_notes: true
+          name: Wouah Mail ${{ inputs.version }}
+          files: apps/android/dist/wouah-mail-${{ inputs.version }}.apk
+          prerelease: true
           body: |
-            APK Android de Wouah Mail (arm64, téléphones récents).
-
-            Installation : téléchargez le fichier `.apk` ci-dessous sur le téléphone, ouvrez-le,
-            puis autorisez l'installation depuis cette source si Android le demande.
-
-            Version de test : l'APK n'est pas publié sur le Play Store.
+            APK Android de Wouah Mail, construit par GitHub (signature de test propre à GitHub :
+            désinstallez une version installée depuis un autre APK avant d'installer celle-ci).
